@@ -2,235 +2,360 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
 <title>스탑워치</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #111111; --paper: #fff8e7;
+    --ink: #111111; --paper: #fff8e7; --white: #ffffff;
     --pink: #ff5fa2; --yellow: #ffd23f; --teal: #1fc8b4;
     --blue: #3a6bff; --purple: #9b5de5; --orange: #ff7a3d;
+    --mono: "Space Mono", Consolas, "Courier New", monospace;
   }
   * { box-sizing: border-box; }
+  html, body { height: 100%; }
   body {
-    margin: 0; min-height: 100vh; color: var(--ink); overflow-x: hidden;
-    font-family: "Black Han Sans", "Malgun Gothic", sans-serif;
+    margin: 0; color: var(--ink); overflow-x: hidden;
+    font-family: "Black Han Sans", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
     background-color: var(--paper);
-    background-image:
-      radial-gradient(var(--ink) 1.5px, transparent 1.6px);
+    background-image: radial-gradient(rgba(17,17,17,.18) 1.5px, transparent 1.6px);
     background-size: 22px 22px;
-    display: flex; justify-content: center; align-items: flex-start; padding: 56px 16px;
-    position: relative;
+    display: flex; justify-content: center;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   }
 
-  /* 배경 장식 도형 */
+  /* 배경 장식: 넓은 화면에서만 */
   .shape { position: fixed; z-index: 0; pointer-events: none; }
-  .s1 { top: 6%; left: 6%; width: 90px; height: 90px; border-radius: 50%;
-        background: var(--yellow); border: 4px solid var(--ink); }
-  .s2 { top: 12%; right: 8%; width: 0; height: 0;
-        border-left: 55px solid transparent; border-right: 55px solid transparent;
-        border-bottom: 95px solid var(--teal); transform: rotate(18deg);
-        filter: drop-shadow(5px 5px 0 var(--ink)); }
-  .s3 { bottom: 10%; left: 8%; width: 120px; height: 34px; background: var(--purple);
-        border: 4px solid var(--ink); transform: rotate(-24deg); }
-  .s4 { bottom: 8%; right: 7%; width: 110px; height: 110px;
-        background: repeating-linear-gradient(45deg, var(--pink) 0 10px, transparent 10px 20px);
-        border: 4px solid var(--ink); border-radius: 50%; }
-  .s5 { top: 48%; left: 3%; width: 140px; }
-  .s6 { top: 55%; right: 4%; width: 60px; height: 60px; }
+  .s1 { top: 6%; left: 5%; width: 90px; height: 90px; border-radius: 50%; background: var(--yellow); border: 4px solid var(--ink); }
+  .s2 { top: 12%; right: 7%; width: 0; height: 0; border-left: 55px solid transparent; border-right: 55px solid transparent;
+        border-bottom: 95px solid var(--teal); transform: rotate(18deg); filter: drop-shadow(5px 5px 0 var(--ink)); }
+  .s3 { bottom: 12%; left: 6%; width: 120px; height: 34px; background: var(--purple); border: 4px solid var(--ink); transform: rotate(-24deg); }
+  .s4 { bottom: 8%; right: 6%; width: 110px; height: 110px; border-radius: 50%; border: 4px solid var(--ink);
+        background: repeating-linear-gradient(45deg, var(--pink) 0 10px, transparent 10px 20px); }
+  @media (max-width: 760px) { .shape { display: none; } }
 
-  .card {
-    position: relative; z-index: 1;
-    width: 100%; max-width: 440px; background: #fff;
-    border: 4px solid var(--ink); border-radius: 0;
-    padding: 28px 24px 24px; box-shadow: 12px 12px 0 var(--ink);
-  }
-  .card::before {  /* 모서리 지그재그 띠 */
-    content: ""; position: absolute; top: -4px; left: -4px; right: -4px; height: 14px;
-    background: repeating-linear-gradient(90deg, var(--pink) 0 20px, var(--yellow) 20px 40px, var(--teal) 40px 60px);
-    border: 4px solid var(--ink);
-  }
-  h1 {
-    margin: 10px 0 0; font-size: 30px; font-weight: 400; text-align: center; letter-spacing: 2px;
-  }
-  h1 span {
-    display: inline-block; background: var(--yellow); padding: 2px 14px;
-    border: 3px solid var(--ink); transform: rotate(-3deg); box-shadow: 4px 4px 0 var(--ink);
+  .app {
+    position: relative; z-index: 1; width: 100%; max-width: 460px;
+    display: flex; flex-direction: column; gap: 14px;
+    min-height: calc(100dvh - 32px - env(safe-area-inset-bottom));
   }
 
-  .time-box {
-    margin: 26px 0 24px; background: var(--blue); border: 4px solid var(--ink);
-    box-shadow: 6px 6px 0 var(--ink); padding: 18px 8px; text-align: center; position: relative;
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { margin: 0; font-size: 24px; font-weight: 400; letter-spacing: 1px; }
+  h1 span { display: inline-block; background: var(--yellow); padding: 2px 12px; border: 3px solid var(--ink);
+            transform: rotate(-3deg); box-shadow: 4px 4px 0 var(--ink); }
+  .status {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 16px;
+    padding: 6px 12px; border: 3px solid var(--ink); background: var(--white); box-shadow: 3px 3px 0 var(--ink);
   }
-  .time-box::after {
-    content: ""; position: absolute; right: -14px; top: -14px; width: 28px; height: 28px;
-    background: var(--pink); border: 3px solid var(--ink); border-radius: 50%;
-  }
-  .time {
-    font-family: "Space Mono", monospace; font-variant-numeric: tabular-nums;
-    font-size: clamp(40px, 13vw, 60px); color: #fff; letter-spacing: -1px;
-    text-shadow: 4px 4px 0 var(--ink);
-  }
-  .time small { font-size: .55em; color: var(--yellow); }
+  .status::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #9a9a9a; border: 2px solid var(--ink); }
+  .status[data-state="running"] { background: #ffe3ef; }
+  .status[data-state="running"]::before { background: #e8002d; animation: blink 1s steps(2, start) infinite; }
+  .status[data-state="paused"] { background: #fff1c2; }
+  .status[data-state="paused"]::before { background: var(--orange); }
+  @keyframes blink { to { visibility: hidden; } }
 
-  .buttons { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 12px; }
+  /* 시간 표시: 햇빛 아래서도 읽히게 검정 바탕 + 흰 글자 */
+  .panel {
+    background: var(--ink); color: var(--white); border: 4px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--pink); padding: 16px 10px 14px; text-align: center; position: relative;
+  }
+  .panel::after { content: ""; position: absolute; right: -14px; top: -14px; width: 28px; height: 28px;
+                  background: var(--teal); border: 3px solid var(--ink); border-radius: 50%; }
+  .time { font-family: var(--mono); font-variant-numeric: tabular-nums; line-height: 1.05;
+          font-size: clamp(58px, 20vw, 92px); letter-spacing: -2px; white-space: nowrap; }
+  .time.long { font-size: clamp(42px, 14vw, 68px); }
+  .time .cs { font-size: .62em; color: var(--yellow); letter-spacing: -1px; }
+  .sub { margin-top: 8px; font-size: 18px; color: #e6e6e6; display: flex; justify-content: center; gap: 10px; }
+  .sub b { font-family: var(--mono); font-weight: 700; color: var(--white); font-variant-numeric: tabular-nums; }
+
+  /* 랩 목록 */
+  .laps-box { flex: 1; min-height: 140px; display: flex; flex-direction: column;
+              background: var(--white); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--teal); }
+  .laps-head, .lap {
+    display: grid; grid-template-columns: 74px 1fr 1fr; gap: 8px; align-items: center; padding: 0 12px;
+  }
+  .laps-head { height: 36px; border-bottom: 3px solid var(--ink); background: var(--yellow); font-size: 14px; }
+  .laps-head span:not(:first-child), .lap span:not(:first-child) { text-align: right; }
+  .laps { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; max-height: 46vh; }
+  .lap { min-height: 46px; border-bottom: 2px solid #ddd; font-family: var(--mono); font-size: 17px; font-variant-numeric: tabular-nums; }
+  .lap .n { font-family: "Black Han Sans", sans-serif; font-size: 15px; }
+  .lap .tag { display: block; font-size: 12px; line-height: 1; margin-top: 3px; }
+  .summary { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; border-top: 3px solid var(--ink);
+             background: var(--paper); font-size: 15px; }
+  .summary b { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .lap.best { background: #d6fff6; }
+  .lap.worst { background: #ffe0ec; }
+  .lap.new { animation: flash .5s ease-out; }
+  @keyframes flash { from { background: var(--yellow); } }
+  .empty { margin: auto; padding: 20px; text-align: center; font-size: 16px; color: #444; }
+
+  /* 조작 버튼: 엄지가 닿는 화면 아래쪽 */
+  .controls {
+    position: sticky; bottom: 0; display: grid; gap: 12px; padding-top: 4px;
+    grid-template-columns: 1fr 1.35fr; grid-template-areas: "start lap" "reset copy";
+  }
   button {
-    height: 60px; border: 4px solid var(--ink); border-radius: 0; font-size: 19px;
-    font-family: inherit; color: var(--ink); cursor: pointer;
-    box-shadow: 5px 5px 0 var(--ink); transition: transform .06s, box-shadow .06s;
+    border: 4px solid var(--ink); border-radius: 0; font-family: inherit; color: var(--ink); cursor: pointer;
+    box-shadow: 5px 5px 0 var(--ink); transition: transform .05s, box-shadow .05s;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
   }
-  button:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
   button:active:not(:disabled) { transform: translate(5px, 5px); box-shadow: 0 0 0 var(--ink); }
-  button:disabled { opacity: .45; cursor: default; box-shadow: 2px 2px 0 var(--ink); }
-  button:focus-visible { outline: 3px dashed var(--purple); outline-offset: 4px; }
-  #resetBtn { background: var(--orange); }
-  #lapBtn { background: var(--teal); border-radius: 30px; }
-  #startBtn { background: var(--yellow); }
+  button:focus-visible { outline: 3px dashed var(--blue); outline-offset: 4px; }
+  button:disabled {
+    cursor: not-allowed; color: #555; box-shadow: none; border-style: dashed;
+    background: repeating-linear-gradient(45deg, #efefef 0 8px, #e2e2e2 8px 16px) !important;
+  }
+  #startBtn { grid-area: start; height: 96px; font-size: 26px; background: var(--teal); }
   #startBtn.running { background: var(--pink); }
+  #lapBtn { grid-area: lap; height: 96px; font-size: 30px; background: var(--yellow); }
+  #resetBtn { grid-area: reset; height: 54px; font-size: 18px; background: var(--white); }
+  #copyBtn { grid-area: copy; height: 54px; font-size: 18px; background: var(--white); }
 
-  ul { list-style: none; padding: 0; margin: 26px 0 0; max-height: 300px; overflow-y: auto; }
-  li {
-    display: grid; grid-template-columns: auto 1fr 1fr; gap: 12px; align-items: center;
-    padding: 10px 12px; margin-bottom: 10px; background: #fff;
-    border: 3px solid var(--ink); font-family: "Space Mono", monospace; font-size: 15px;
+  .hint { text-align: center; font-size: 13px; color: #333; }
+  kbd { display: inline-block; background: var(--white); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+        padding: 0 6px; font-family: var(--mono); font-size: 12px; margin: 0 2px; }
+  @media (hover: none) { .hint { display: none; } }
+
+  .toast {
+    position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top)); z-index: 10;
+    transform: translateX(-50%) translateY(-180%); transition: transform .2s;
+    display: flex; align-items: center; gap: 14px; max-width: calc(100% - 32px);
+    background: var(--ink); color: var(--white); padding: 12px 16px; border: 3px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--yellow); font-size: 16px;
   }
-  li:nth-child(3n+1) { box-shadow: 4px 4px 0 var(--purple); }
-  li:nth-child(3n+2) { box-shadow: 4px 4px 0 var(--teal); }
-  li:nth-child(3n)   { box-shadow: 4px 4px 0 var(--orange); }
-  li .n {
-    font-family: "Black Han Sans", sans-serif; font-size: 14px;
-    background: var(--ink); color: #fff; padding: 2px 8px;
-  }
-  li .d, li .t { text-align: right; }
-  li.best { background: #d9fff7; }
-  li.worst { background: #ffe0ee; }
-  li.best .n { background: var(--teal); color: var(--ink); }
-  li.worst .n { background: var(--pink); color: var(--ink); }
-  .empty {
-    text-align: center; margin-top: 22px; font-size: 15px; color: #555;
-  }
-  .hint { margin-top: 18px; font-size: 13px; text-align: center; color: #333; }
-  kbd {
-    display: inline-block; background: var(--paper); border: 2px solid var(--ink);
-    box-shadow: 2px 2px 0 var(--ink); padding: 0 6px; font-family: "Space Mono", monospace;
-    font-size: 12px; margin: 0 2px;
-  }
-  @media (max-width: 420px) {
-    .shape { opacity: .5; }
-    button { font-size: 17px; }
-  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast button { height: 40px; padding: 0 14px; font-size: 16px; background: var(--yellow); box-shadow: none; border-width: 3px; }
 </style>
 </head>
 <body>
-  <div class="shape s1"></div>
-  <div class="shape s2"></div>
-  <div class="shape s3"></div>
-  <div class="shape s4"></div>
-  <svg class="shape s5" viewBox="0 0 140 30" aria-hidden="true">
-    <path d="M2 15 Q 19 0 36 15 T 70 15 T 104 15 T 138 15" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
-  </svg>
-  <svg class="shape s6" viewBox="0 0 60 60" aria-hidden="true">
-    <path d="M30 4 V56 M4 30 H56" stroke="#3a6bff" stroke-width="10" stroke-linecap="square"/>
-  </svg>
+  <div class="shape s1"></div><div class="shape s2"></div><div class="shape s3"></div><div class="shape s4"></div>
 
-  <div class="card">
-    <h1><span>스탑워치</span></h1>
-    <div class="time-box">
-      <div class="time" id="display">00:00<small>.00</small></div>
-    </div>
-    <div class="buttons">
-      <button id="resetBtn" disabled>초기화</button>
-      <button id="lapBtn" disabled>랩</button>
-      <button id="startBtn">시작</button>
-    </div>
-    <ul id="laps"></ul>
-    <div class="empty" id="empty">랩 기록이 여기에 쌓여요!</div>
+  <main class="app">
+    <header>
+      <h1><span>스탑워치</span></h1>
+      <div class="status" id="status" data-state="idle" role="status" aria-live="polite">대기</div>
+    </header>
+
+    <section class="panel" aria-label="경과 시간">
+      <div class="time" id="display">0:00<span class="cs">.00</span></div>
+      <div class="sub" id="sub">시작을 누르세요</div>
+    </section>
+
+    <section class="laps-box" aria-label="랩 기록">
+      <div class="laps-head"><span>랩</span><span>랩 타임</span><span>누적</span></div>
+      <ol class="laps" id="laps" reversed></ol>
+      <div class="empty" id="empty">측정 중에 <b>랩</b>을 누르면<br>여기에 기록돼요</div>
+      <div class="summary" id="summary" hidden></div>
+    </section>
+
     <div class="hint"><kbd>Space</kbd> 시작/정지 <kbd>L</kbd> 랩 <kbd>R</kbd> 초기화</div>
-  </div>
+
+    <div class="controls">
+      <button id="startBtn" type="button">시작</button>
+      <button id="lapBtn" type="button" disabled>랩</button>
+      <button id="resetBtn" type="button" disabled>초기화</button>
+      <button id="copyBtn" type="button" disabled>기록 복사</button>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastBtn" type="button">되돌리기</button></div>
 
 <script>
-  const display = document.getElementById('display');
-  const startBtn = document.getElementById('startBtn');
-  const lapBtn = document.getElementById('lapBtn');
-  const resetBtn = document.getElementById('resetBtn');
-  const lapList = document.getElementById('laps');
-  const emptyMsg = document.getElementById('empty');
+  const $ = id => document.getElementById(id);
+  const display = $('display'), sub = $('sub'), statusEl = $('status');
+  const startBtn = $('startBtn'), lapBtn = $('lapBtn'), resetBtn = $('resetBtn'), copyBtn = $('copyBtn');
+  const lapList = $('laps'), emptyMsg = $('empty');
+  const toast = $('toast'), toastMsg = $('toastMsg'), toastBtn = $('toastBtn');
+  const KEY = 'memphis-stopwatch-v1';
 
-  let startTime = 0, elapsed = 0, running = false, rafId = null;
-  let laps = []; // 각 랩의 누적 시간(ms)
+  // 상태: 측정 중에는 performance.now() 기준(시계 변경에 영향 없음), 저장은 Date.now() 기준
+  let running = false, elapsed = 0, startPerf = 0, laps = [], rafId = null, wakeLock = null;
 
+  const pad = n => String(n).padStart(2, '0');
+  // 육상 표기: 1시간 미만 m:ss.cc, 이상 h:mm:ss.cc (1/100초는 버림)
   function fmt(ms) {
-    const cs = Math.floor(ms / 10) % 100;
-    const s = Math.floor(ms / 1000) % 60;
-    const m = Math.floor(ms / 60000) % 60;
-    const h = Math.floor(ms / 3600000);
-    const p = n => String(n).padStart(2, '0');
-    return { main: (h ? h + ':' : '') + p(m) + ':' + p(s), cs: '.' + p(cs) };
+    ms = Math.max(0, ms);
+    const cs = Math.floor(ms / 10) % 100, s = Math.floor(ms / 1000) % 60;
+    const m = Math.floor(ms / 60000) % 60, h = Math.floor(ms / 3600000);
+    return { main: h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`, cs: '.' + pad(cs) };
+  }
+  const fmtText = ms => { const t = fmt(ms); return t.main + t.cs; };
+  const now = () => running ? elapsed + (performance.now() - startPerf) : elapsed;
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        running, elapsed, laps, startEpoch: running ? Date.now() - (performance.now() - startPerf) : null
+      }));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!s) return;
+      elapsed = +s.elapsed || 0;
+      laps = Array.isArray(s.laps) ? s.laps.filter(Number.isFinite) : [];
+      if (s.running && Number.isFinite(s.startEpoch)) {
+        running = true;
+        startPerf = performance.now() - Math.max(0, Date.now() - s.startEpoch);
+      }
+    } catch (e) {}
   }
 
-  function now() { return running ? elapsed + (performance.now() - startTime) : elapsed; }
-
   function render() {
-    const t = fmt(now());
-    display.innerHTML = `${t.main}<small>${t.cs}</small>`;
+    const t = now(), f = fmt(t);
+    display.innerHTML = `${f.main}<span class="cs">${f.cs}</span>`;
+    display.classList.toggle('long', t >= 3600000);
+    const lapStart = laps.length ? laps[laps.length - 1] : 0;
+    if (running) {
+      sub.innerHTML = `현재 랩 ${laps.length + 1} · <b>${fmtText(t - lapStart)}</b>`;
+    } else if (t > 0) {
+      sub.innerHTML = laps.length
+        ? `마지막 구간 · <b>${fmtText(t - lapStart)}</b>`
+        : `일시정지됨 · 다시 시작하면 이어서 측정해요`;
+    } else {
+      sub.textContent = '시작을 누르세요';
+    }
     if (running) rafId = requestAnimationFrame(render);
   }
 
-  function renderLaps() {
-    const diffs = laps.map((t, i) => t - (laps[i - 1] || 0));
-    const best = diffs.length > 1 ? Math.min(...diffs) : null;
-    const worst = diffs.length > 1 ? Math.max(...diffs) : null;
+  function renderLaps(flashNew) {
+    const diffs = laps.map((t, i) => t - (i ? laps[i - 1] : 0));
+    let best = -1, worst = -1;
+    if (diffs.length >= 2) {
+      const mn = Math.min(...diffs), mx = Math.max(...diffs);
+      if (mn < mx) { best = diffs.indexOf(mn); worst = diffs.indexOf(mx); }
+    }
     lapList.innerHTML = diffs.map((d, i) => {
-      const cls = d === best ? 'best' : d === worst ? 'worst' : '';
-      const a = fmt(d), b = fmt(laps[i]);
-      return `<li class="${cls}"><span class="n">랩 ${i + 1}</span><span class="d">${a.main}${a.cs}</span><span class="t">${b.main}${b.cs}</span></li>`;
+      const cls = ['lap', i === best ? 'best' : '', i === worst ? 'worst' : '', flashNew && i === diffs.length - 1 ? 'new' : ''].join(' ');
+      const tag = i === best ? '<span class="tag">▲ 가장 빠름</span>' : i === worst ? '<span class="tag">▼ 가장 느림</span>' : '';
+      return `<li class="${cls}"><span class="n">랩 ${i + 1}${tag}</span><span>${fmtText(d)}</span><span>${fmtText(laps[i])}</span></li>`;
     }).reverse().join('');
     emptyMsg.style.display = laps.length ? 'none' : '';
+    const summary = $('summary');
+    summary.hidden = laps.length === 0;
+    if (laps.length) {
+      const avg = laps[laps.length - 1] / laps.length;
+      summary.innerHTML = `<span>랩 ${laps.length}개</span><span>평균 <b>${fmtText(avg)}</b></span>` +
+        (best >= 0 ? `<span>최고 <b>${fmtText(diffs[best])}</b></span>` : '');
+    }
+    lapList.scrollTop = 0;
   }
 
-  function updateButtons() {
-    startBtn.textContent = running ? '정지' : (elapsed > 0 ? '계속' : '시작');
+  function updateUI() {
+    const state = running ? 'running' : (elapsed > 0 ? 'paused' : 'idle');
+    statusEl.dataset.state = state;
+    statusEl.textContent = { running: '측정 중', paused: '일시정지', idle: '대기' }[state];
+    startBtn.textContent = running ? '정지' : (elapsed > 0 ? '다시 시작' : '시작');
     startBtn.classList.toggle('running', running);
     lapBtn.disabled = !running;
     resetBtn.disabled = running || (elapsed === 0 && laps.length === 0);
+    copyBtn.disabled = laps.length === 0 && elapsed === 0;
+  }
+
+  async function keepAwake(on) {
+    try {
+      if (on && 'wakeLock' in navigator && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      } else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch (e) {}
   }
 
   function toggle() {
     if (running) {
-      elapsed += performance.now() - startTime;
+      elapsed += performance.now() - startPerf;
       running = false;
       cancelAnimationFrame(rafId);
-      render();
     } else {
-      startTime = performance.now();
+      startPerf = performance.now();
       running = true;
-      render();
     }
-    updateButtons();
+    keepAwake(running);
+    render(); updateUI(); save();
   }
 
   function lap() {
     if (!running) return;
     laps.push(now());
-    renderLaps();
+    if (navigator.vibrate) navigator.vibrate(25);
+    renderLaps(true); render(); updateUI(); save();
+  }
+
+  let undoSnapshot = null, toastTimer = null;
+  function showToast(msg, withUndo) {
+    toastMsg.textContent = msg;
+    toastBtn.style.display = withUndo ? '' : 'none';
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.classList.remove('show'); undoSnapshot = null; }, withUndo ? 5000 : 1800);
   }
 
   function reset() {
-    if (running) return;
+    if (running || (elapsed === 0 && laps.length === 0)) return;
+    undoSnapshot = { elapsed, laps: laps.slice() };
     elapsed = 0; laps = [];
-    renderLaps(); render(); updateButtons();
+    renderLaps(); render(); updateUI(); save();
+    showToast('초기화했어요', true);
+  }
+  function undo() {
+    if (!undoSnapshot) return;
+    ({ elapsed, laps } = undoSnapshot);
+    undoSnapshot = null;
+    renderLaps(); render(); updateUI(); save();
+    toast.classList.remove('show');
   }
 
-  startBtn.addEventListener('click', toggle);
-  lapBtn.addEventListener('click', lap);
+  async function copyRecords() {
+    const diffs = laps.map((t, i) => t - (i ? laps[i - 1] : 0));
+    const total = now(), last = laps.length ? laps[laps.length - 1] : 0;
+    const lines = ['랩\t랩 타임\t누적', ...diffs.map((d, i) => `${i + 1}\t${fmtText(d)}\t${fmtText(laps[i])}`)];
+    if (laps.length && total > last) lines.push(`마지막 구간\t${fmtText(total - last)}\t${fmtText(total)}`);
+    if (laps.length) lines.push(`평균 랩\t${fmtText(last / laps.length)}`);
+    lines.push(`총 시간\t${fmtText(total)}`);
+    const text = lines.join('\n');
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      try {
+        const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+        ta.select(); ok = document.execCommand('copy'); ta.remove();
+      } catch (e2) {}
+    }
+    showToast(ok ? '기록을 복사했어요' : '복사하지 못했어요', false);
+  }
+
+  // 시작·랩은 손가락이 닿는 순간(pointerdown) 기록해 반응 지연을 줄인다
+  function onPress(btn, fn) {
+    btn.addEventListener('pointerdown', e => { if (e.button === 0 && !btn.disabled) { e.preventDefault(); fn(); } });
+    btn.addEventListener('click', e => { if (e.detail === 0) fn(); }); // 키보드(Enter/Space)로 누른 경우
+  }
+  onPress(startBtn, toggle);
+  onPress(lapBtn, lap);
   resetBtn.addEventListener('click', reset);
+  copyBtn.addEventListener('click', copyRecords);
+  toastBtn.addEventListener('click', undo);
+
   document.addEventListener('keydown', e => {
-    if (e.repeat) return;
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'Space') { e.preventDefault(); toggle(); }
-    else if (e.key.toLowerCase() === 'l') lap();
-    else if (e.key.toLowerCase() === 'r') reset();
+    else if (e.code === 'KeyL') lap();
+    else if (e.code === 'KeyR') reset();
   });
+  // 버튼에 포커스가 있을 때 Space가 클릭으로도 처리되는 것을 막는다
+  document.addEventListener('keyup', e => { if (e.code === 'Space') e.preventDefault(); });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { if (running) { keepAwake(true); render(); } }
+    else save();
+  });
+  window.addEventListener('pagehide', save);
+
+  load();
+  renderLaps(); render(); updateUI();
+  if (running) keepAwake(true);
 </script>
 </body>
 </html>
